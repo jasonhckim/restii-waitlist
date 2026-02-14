@@ -4,27 +4,11 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  Home,
-  Calendar,
-  Clock,
-  LayoutGrid,
-  Users,
-  BarChart3,
-  Settings,
-  Menu,
-  X,
-} from 'lucide-react';
+import { Clock, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const navigation = [
-  { name: 'Dashboard', href: '/', icon: Home },
-  { name: 'Reservations', href: '/reservations', icon: Calendar },
   { name: 'Waitlist', href: '/waitlist', icon: Clock },
-  { name: 'Floor Plan', href: '/floor-plan', icon: LayoutGrid },
-  { name: 'Guests', href: '/guests', icon: Users },
-  { name: 'Analytics', href: '/analytics', icon: BarChart3 },
-  { name: 'Settings', href: '/settings', icon: Settings },
 ];
 
 interface SidebarContentProps {
@@ -38,12 +22,12 @@ function SidebarContent({ pathname, onNavigate }: SidebarContentProps) {
       {/* Logo */}
       <div className="flex h-16 items-center border-b border-border px-6">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
-            D
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-sm">
+            R
           </div>
           <div>
-            <h1 className="text-lg font-semibold">Datables</h1>
-            <p className="text-xs text-muted-foreground">I Can Barbecue</p>
+            <h1 className="text-lg font-semibold">RESTII</h1>
+            <p className="text-xs text-muted-foreground">Vendor Dashboard</p>
           </div>
         </div>
       </div>
@@ -51,7 +35,7 @@ function SidebarContent({ pathname, onNavigate }: SidebarContentProps) {
       {/* Navigation */}
       <nav className="flex-1 space-y-1 px-3 py-4">
         {navigation.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
           return (
             <Link
               key={item.name}
@@ -74,8 +58,8 @@ function SidebarContent({ pathname, onNavigate }: SidebarContentProps) {
       {/* Footer */}
       <div className="border-t border-border p-4">
         <div className="text-xs text-muted-foreground">
-          <p className="font-medium text-foreground">Host Henry</p>
-          <p>host@icanbarbecue.com</p>
+          <p className="font-medium text-foreground">Vendor Admin</p>
+          <p>Powered by RESTII</p>
         </div>
       </div>
     </>

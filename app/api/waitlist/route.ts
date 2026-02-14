@@ -11,14 +11,12 @@ import {
 import {
   waitlistSchema,
   waitlistUpdateSchema,
-  locationIdSchema,
   paginationSchema,
 } from '@/lib/api/validation';
 
 // Query params for listing waitlist entries
 const listQuerySchema = z.object({
-  locationId: locationIdSchema.optional(),
-  status: z.enum(['waiting', 'notified', 'seated', 'expired', 'cancelled']).optional(),
+  status: z.enum(['waiting', 'notified', 'confirmed', 'removed']).optional(),
 }).merge(paginationSchema);
 
 // GET /api/waitlist - List waitlist entries
@@ -26,7 +24,7 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
   const validation = validateQuery(request, listQuerySchema);
   if (validation.error) return validation.error;
 
-  const { locationId, status, page, limit } = validation.data;
+  const { status, page, limit } = validation.data;
 
   // In production, this would query a database
   const mockWaitlist = {
@@ -38,7 +36,6 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
       totalPages: 0,
     },
     filters: {
-      locationId,
       status,
     },
   };
@@ -73,7 +70,6 @@ export const PATCH = withErrorHandling(async (request: NextRequest) => {
     return errorResponse('Entry ID is required', 400);
   }
 
-  // Validate UUID format
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!uuidRegex.test(id)) {
     return errorResponse('Invalid entry ID format', 400);

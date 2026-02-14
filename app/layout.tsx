@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { Sidebar } from "@/components/layout/sidebar";
-import { Header } from "@/components/layout/header";
 import { Toaster } from "@/components/ui/sonner";
 
 const inter = Inter({
@@ -20,8 +18,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Datables - Restaurant Management",
-  description: "Multi-location restaurant reservation and table management for I Can Barbecue",
+  title: "RESTII - Waitlist Management",
+  description: "Simple waitlist management for restaurants powered by RESTII",
 };
 
 export default function RootLayout({
@@ -34,23 +32,7 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} antialiased font-sans`}
       >
-        <div className="flex h-screen overflow-hidden">
-          {/* Sidebar */}
-          <Sidebar />
-          
-          {/* Main Content Area */}
-          <div className="flex flex-1 flex-col overflow-hidden">
-            {/* Header */}
-            <Header />
-            
-            {/* Page Content */}
-            <main className="flex-1 overflow-y-auto bg-background">
-              {children}
-            </main>
-          </div>
-        </div>
-        
-        {/* Toast Notifications */}
+        {children}
         <Toaster />
       </body>
     </html>

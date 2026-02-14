@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { WaitlistEntry, LocationId } from '@/types';
+import type { WaitlistEntry, WaitlistInsights } from '@/types';
 import { mockWaitlist } from '@/lib/mock-data';
 
 interface WaitlistStore {
@@ -7,21 +7,17 @@ interface WaitlistStore {
 
   // CRUD operations
   addEntry: (entry: Omit<WaitlistEntry, 'id' | 'joinedAt' | 'status'>) => WaitlistEntry;
-  updateEntry: (id: string, updates: Partial<WaitlistEntry>) => void;
   removeEntry: (id: string) => void;
 
   // Status management
   notifyGuest: (id: string) => void;
-  seatGuest: (id: string) => void;
-  markExpired: (id: string) => void;
-  cancelEntry: (id: string) => void;
+  confirmEntry: (id: string) => void;
 
   // Queries
   getEntry: (id: string) => WaitlistEntry | undefined;
-  getWaitingByLocation: (locationId: LocationId) => WaitlistEntry[];
-  getNotifiedByLocation: (locationId: LocationId) => WaitlistEntry[];
-  getAverageWaitTime: (locationId: LocationId) => number;
-  getPosition: (id: string, locationId: LocationId) => number;
+  getActiveEntries: () => WaitlistEntry[];
+  getPosition: (id: string) => number;
+  getInsights: (days: 7 | 30) => WaitlistInsights;
 }
 
 export const useWaitlistStore = create<WaitlistStore>((set, get) => ({
@@ -42,63 +38,58 @@ export const useWaitlistStore = create<WaitlistStore>((set, get) => ({
     return newEntry;
   },
 
-  updateEntry: (id, updates) => {
+  removeEntry: (id) => {
     set((state) => ({
       entries: state.entries.map((e) =>
-        e.id === id ? { ...e, ...updates } : e
+        e.id === id ? { ...e, status: 'removed' as const, removedAt: new Date() } : e
       ),
     }));
   },
 
-  removeEntry: (id) => {
+  notifyGuest: (id) => {
     set((state) => ({
-      entries: state.entries.filter((e) => e.id !== id),
+      entries: state.entries.map((e) =>
+        e.id === id ? { ...e, status: 'notified' as const, notifiedAt: new Date() } : e
+      ),
     }));
   },
 
-  notifyGuest: (id) => {
-    get().updateEntry(id, { status: 'notified', notifiedAt: new Date() });
-  },
-
-  seatGuest: (id) => {
-    get().updateEntry(id, { status: 'seated' });
-  },
-
-  markExpired: (id) => {
-    get().updateEntry(id, { status: 'expired' });
-  },
-
-  cancelEntry: (id) => {
-    get().updateEntry(id, { status: 'cancelled' });
+  confirmEntry: (id) => {
+    set((state) => ({
+      entries: state.entries.map((e) =>
+        e.id === id ? { ...e, status: 'confirmed' as const, confirmedAt: new Date() } : e
+      ),
+    }));
   },
 
   getEntry: (id) => {
     return get().entries.find((e) => e.id === id);
   },
 
-  getWaitingByLocation: (locationId) => {
-    return get().entries
-      .filter((e) => e.locationId === locationId && e.status === 'waiting')
+  getActiveEntries: () => {
+    return get()
+      .entries.filter((e) => e.status === 'waiting' || e.status === 'notified')
       .sort((a, b) => new Date(a.joinedAt).getTime() - new Date(b.joinedAt).getTime());
   },
 
-  getNotifiedByLocation: (locationId) => {
-    return get().entries.filter(
-      (e) => e.locationId === locationId && e.status === 'notified'
-    );
-  },
-
-  getAverageWaitTime: (locationId) => {
-    const waiting = get().getWaitingByLocation(locationId);
-    if (waiting.length === 0) return 0;
-
-    const totalQuoted = waiting.reduce((sum, e) => sum + e.quotedWaitTime, 0);
-    return Math.round(totalQuoted / waiting.length);
-  },
-
-  getPosition: (id, locationId) => {
-    const waiting = get().getWaitingByLocation(locationId);
-    const index = waiting.findIndex((e) => e.id === id);
+  getPosition: (id) => {
+    const active = get().getActiveEntries();
+    const index = active.findIndex((e) => e.id === id);
     return index + 1; // 1-indexed position
+  },
+
+  getInsights: (days) => {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - days);
+
+    const relevant = get().entries.filter(
+      (e) => new Date(e.joinedAt).getTime() >= cutoff.getTime()
+    );
+
+    return {
+      joined: relevant.length,
+      confirmed: relevant.filter((e) => e.status === 'confirmed').length,
+      removed: relevant.filter((e) => e.status === 'removed').length,
+    };
   },
 }));
