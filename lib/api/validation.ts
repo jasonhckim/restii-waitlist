@@ -29,7 +29,7 @@ export const tableSchema = z.object({
   locationId: locationIdSchema,
   number: z.string().min(1, 'Table number is required').max(10),
   capacity: z.number().int().min(1).max(20),
-  shape: z.enum(['circle', 'square', 'rectangle', 'booth']),
+  shape: z.enum(['circle', 'square', 'rectangle', 'booth', 'oval', 'high-top', 'bar']),
   section: z.string().min(1, 'Section is required'),
   position: z.object({
     x: z.number(),

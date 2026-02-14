@@ -63,7 +63,10 @@ export type TableShape =
   | 'circle' 
   | 'square' 
   | 'rectangle' 
-  | 'booth';
+  | 'booth'
+  | 'oval'
+  | 'high-top'
+  | 'bar';
 
 export interface Table {
   id: string;

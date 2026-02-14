@@ -82,8 +82,12 @@ export const mockTables: Table[] = [
   { id: '4', locationId: 'tustin', number: '4', capacity: 4, shape: 'square', status: 'reserved', section: 'Main Dining', position: { x: 400, y: 100 }, currentReservationId: '2' },
   { id: '5', locationId: 'tustin', number: '5', capacity: 6, shape: 'rectangle', status: 'available', section: 'Main Dining', position: { x: 100, y: 200 } },
   { id: '6', locationId: 'tustin', number: '6', capacity: 4, shape: 'booth', status: 'finishing', section: 'Main Dining', position: { x: 200, y: 200 }, currentReservationId: '3' },
-  { id: '7', locationId: 'tustin', number: '7', capacity: 2, shape: 'circle', status: 'available', section: 'Patio', position: { x: 300, y: 200 } },
-  { id: '8', locationId: 'tustin', number: '8', capacity: 4, shape: 'square', status: 'available', section: 'Patio', position: { x: 400, y: 200 } },
+  { id: '7', locationId: 'tustin', number: '7', capacity: 2, shape: 'high-top', status: 'available', section: 'Patio', position: { x: 300, y: 200 } },
+  { id: '8', locationId: 'tustin', number: '8', capacity: 4, shape: 'oval', status: 'available', section: 'Patio', position: { x: 380, y: 200 } },
+  { id: '9', locationId: 'tustin', number: 'B1', capacity: 6, shape: 'bar', status: 'occupied', section: 'Bar', position: { x: 80, y: 100 } },
+  { id: '10', locationId: 'tustin', number: '9', capacity: 2, shape: 'high-top', status: 'available', section: 'Bar', position: { x: 80, y: 200 } },
+  { id: '11', locationId: 'tustin', number: '10', capacity: 2, shape: 'high-top', status: 'available', section: 'Bar', position: { x: 160, y: 200 } },
+  { id: '12', locationId: 'tustin', number: 'B2', capacity: 6, shape: 'bar', status: 'available', section: 'Bar', position: { x: 280, y: 100 } },
 ];
 
 export const mockWaitlist: WaitlistEntry[] = [

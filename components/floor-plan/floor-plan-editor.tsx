@@ -22,7 +22,7 @@ interface FloorPlanEditorProps {
 const GRID_SIZE = 20;
 
 export function FloorPlanEditor({ locationId }: FloorPlanEditorProps) {
-  const [isEditMode, setIsEditMode] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(true);
   const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
   const [snapToGrid, setSnapToGrid] = useState(true);
   const [zoom, setZoom] = useState(1);
@@ -65,12 +65,12 @@ export function FloorPlanEditor({ locationId }: FloorPlanEditorProps) {
     [updateTablePosition]
   );
 
-  const handleAddTable = () => {
+  const handleAddTable = (shape?: TableShape) => {
     const newTable = addTable({
       locationId,
       number: `T${tables.length + 1}`,
-      capacity: 4,
-      shape: 'square' as TableShape,
+      capacity: shape === 'high-top' ? 2 : shape === 'bar' ? 6 : shape === 'booth' ? 4 : 4,
+      shape: shape || ('square' as TableShape),
       status: 'available',
       section: sections[0] || 'Main Floor',
       position: { x: 100, y: 100 },

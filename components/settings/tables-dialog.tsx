@@ -141,6 +141,9 @@ export function TablesDialog({ open, onOpenChange }: TablesDialogProps) {
                       <SelectItem value="square">Square</SelectItem>
                       <SelectItem value="rectangle">Rectangle</SelectItem>
                       <SelectItem value="booth">Booth</SelectItem>
+                      <SelectItem value="oval">Oval</SelectItem>
+                      <SelectItem value="high-top">High Top</SelectItem>
+                      <SelectItem value="bar">Bar</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

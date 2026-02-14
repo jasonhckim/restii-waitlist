@@ -65,6 +65,9 @@ const shapeIcons: Record<TableShape, string> = {
   square: '⬛',
   rectangle: '▬',
   booth: '🛋️',
+  oval: '⬮',
+  'high-top': '◉',
+  bar: '━',
 };
 
 export default function FloorPlanPage() {

@@ -1,7 +1,14 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Plus,
   Trash2,
@@ -10,9 +17,10 @@ import {
   ZoomOut,
   Save,
   FolderOpen,
-  RotateCcw,
+  ChevronDown,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import type { TableShape } from '@/types';
 
 interface EditorToolbarProps {
   isEditMode: boolean;
@@ -24,11 +32,21 @@ interface EditorToolbarProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetZoom: () => void;
-  onAddTable: () => void;
+  onAddTable: (shape?: TableShape) => void;
   onDeleteTable: () => void;
   onSaveLayout: () => void;
   onLoadLayout: () => void;
 }
+
+const shapeOptions: { value: TableShape; label: string; icon: string }[] = [
+  { value: 'circle', label: 'Circle', icon: '●' },
+  { value: 'square', label: 'Square', icon: '■' },
+  { value: 'rectangle', label: 'Rectangle', icon: '▬' },
+  { value: 'booth', label: 'Booth', icon: '🛋️' },
+  { value: 'oval', label: 'Oval', icon: '⬮' },
+  { value: 'high-top', label: 'High Top', icon: '◉' },
+  { value: 'bar', label: 'Bar', icon: '━' },
+];
 
 export function EditorToolbar({
   isEditMode,
@@ -51,15 +69,40 @@ export function EditorToolbar({
     <div className="flex items-center gap-2 p-2 bg-muted/50 rounded-lg border border-border">
       {/* Table Actions */}
       <div className="flex items-center gap-1 pr-2 border-r border-border">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onAddTable}
-          className="gap-2"
-        >
-          <Plus className="h-4 w-4" />
-          Add Table
-        </Button>
+        <div className="flex">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onAddTable()}
+            className="gap-2 rounded-r-none"
+          >
+            <Plus className="h-4 w-4" />
+            Add Table
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-l-none border-l-0 px-1.5"
+              >
+                <ChevronDown className="h-3.5 w-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              {shapeOptions.map((option) => (
+                <DropdownMenuItem
+                  key={option.value}
+                  onClick={() => onAddTable(option.value)}
+                  className="gap-2"
+                >
+                  <span className="w-5 text-center">{option.icon}</span>
+                  {option.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
         <Button
           variant="outline"
           size="sm"

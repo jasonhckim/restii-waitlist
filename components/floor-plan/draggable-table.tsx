@@ -42,19 +42,63 @@ const tableStatusConfig: Record<TableStatus, { color: string; bgColor: string; b
   },
 };
 
-const shapeStyles: Record<TableShape, string> = {
-  circle: 'rounded-full',
-  square: 'rounded-lg',
-  rectangle: 'rounded-lg',
-  booth: 'rounded-lg rounded-t-xl',
-};
-
 const shapeSizes: Record<TableShape, { width: number; height: number }> = {
   circle: { width: 80, height: 80 },
   square: { width: 80, height: 80 },
   rectangle: { width: 120, height: 70 },
-  booth: { width: 100, height: 60 },
+  booth: { width: 110, height: 70 },
+  oval: { width: 110, height: 70 },
+  'high-top': { width: 56, height: 56 },
+  bar: { width: 150, height: 50 },
 };
+
+function getShapeClasses(shape: TableShape): string {
+  switch (shape) {
+    case 'circle':
+      return 'rounded-full';
+    case 'square':
+      return 'rounded-lg';
+    case 'rectangle':
+      return 'rounded-lg';
+    case 'booth':
+      return 'rounded-t-2xl rounded-b-md';
+    case 'oval':
+      return 'rounded-[50%]';
+    case 'high-top':
+      return 'rounded-full';
+    case 'bar':
+      return 'rounded-full';
+    default:
+      return 'rounded-lg';
+  }
+}
+
+/** Renders a small decorative element to distinguish booths (back cushion) */
+function BoothDecoration({ color }: { color: string }) {
+  return (
+    <div
+      className={cn(
+        'absolute -top-2 left-2 right-2 h-2.5 rounded-t-xl border-2 border-b-0',
+        color
+      )}
+    />
+  );
+}
+
+/** Renders decorative bar stools for bar tables */
+function BarStools() {
+  return (
+    <>
+      {[0, 1, 2, 3].map((i) => (
+        <div
+          key={i}
+          className="absolute -bottom-2.5 w-3 h-3 rounded-full bg-gray-300 border border-gray-400"
+          style={{ left: `${15 + i * 30}%` }}
+        />
+      ))}
+    </>
+  );
+}
 
 export function DraggableTable({
   table,
@@ -71,7 +115,7 @@ export function DraggableTable({
   const tableRef = useRef<HTMLDivElement>(null);
 
   const config = tableStatusConfig[table.status];
-  const shapeStyle = shapeStyles[table.shape];
+  const shapeClasses = getShapeClasses(table.shape);
   const size = shapeSizes[table.shape];
 
   // Update local position when table prop changes
@@ -147,29 +191,47 @@ export function DraggableTable({
     };
   }, [isDragging, localPosition]);
 
+  const isHighTop = table.shape === 'high-top';
+
   return (
     <div
       ref={tableRef}
-      className={cn(
-        'absolute flex flex-col items-center justify-center border-2 transition-shadow',
-        config.bgColor,
-        config.borderColor,
-        config.color,
-        shapeStyle,
-        isEditMode && 'cursor-move',
-        isSelected && 'ring-2 ring-primary ring-offset-2',
-        isDragging && 'opacity-80 shadow-lg z-50'
-      )}
+      className="absolute"
       style={{
         left: localPosition.x,
         top: localPosition.y,
         width: size.width,
         height: size.height,
       }}
-      onMouseDown={handleMouseDown}
     >
-      <span className="font-bold text-sm">{table.number}</span>
-      <span className="text-xs opacity-75">{table.capacity}</span>
+      {/* Booth back decoration */}
+      {table.shape === 'booth' && <BoothDecoration color={config.borderColor} />}
+
+      {/* Bar stools */}
+      {table.shape === 'bar' && <BarStools />}
+
+      {/* Main table shape */}
+      <div
+        className={cn(
+          'w-full h-full flex flex-col items-center justify-center border-2 transition-shadow',
+          config.bgColor,
+          config.borderColor,
+          config.color,
+          shapeClasses,
+          isEditMode && 'cursor-move',
+          isSelected && 'ring-2 ring-primary ring-offset-2',
+          isDragging && 'opacity-80 shadow-lg z-50',
+          table.shape === 'high-top' && 'border-[3px]'
+        )}
+        onMouseDown={handleMouseDown}
+      >
+        <span className={cn('font-bold', isHighTop ? 'text-[10px]' : 'text-sm')}>
+          {table.number}
+        </span>
+        {!isHighTop && (
+          <span className="text-xs opacity-75">{table.capacity}</span>
+        )}
+      </div>
 
       {/* Resize handles (visual only for now) */}
       {isEditMode && isSelected && (
